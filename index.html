@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Salsabil Noor für Android</title><link rel="icon" href="icon.png">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d2b26;color:#f6efdc;font:18px/1.5 system-ui,sans-serif}
+main{max-width:26rem;padding:2rem 1.5rem;text-align:center}
+h1{font-size:1.9rem;margin:.8rem 0 .3rem}img{border-radius:25px;box-shadow:0 8px 28px #0007}p{margin:.6rem 0}.klein{font-size:.9rem;opacity:.8}
+button{width:100%;margin-top:1.4rem;padding:1rem;border:0;border-radius:1rem;background:#e3bf6b;color:#0d2b26;font:700 1.15rem system-ui,sans-serif}
+button:disabled{opacity:.6}progress{width:100%;height:.8rem;margin-top:1.4rem;accent-color:#e3bf6b}[hidden]{display:none}
+</style></head><body><main>
+<img src="icon.png" alt="" width="112" height="112"><h1>Salsabil Noor</h1><p id="t1"></p>
+<button id="los"></button><progress id="balken" max="1" value="0" hidden></progress><p id="stand" role="status"></p><p class="klein" id="t2"></p>
+</main><script>
+const VERSION="4.50.0",TEILE=[["teile/5f9754efe2a266e6", 41943040], ["teile/40225eb9af592ed0", 41943040], ["teile/e2a3a5215f7126d9", 41943040], ["teile/d56250e642d5def1", 41943040], ["teile/f9d95d8ac5b0d8d6", 41943040], ["teile/59ef1437514881e2", 41943040], ["teile/902454cffca55819", 41943040], ["teile/f03a49500da150ea", 41943040], ["teile/c8d55e8e0b9c4892", 12002794]],GROESSE=347547114;
+const D={de:{a:'Android-App, Version '+VERSION+', '+Math.round(GROESSE/1e6)+' MB. Kostenlos und ohne Werbung.',b:'App herunterladen',c:'Danach die Datei öffnen und „Installieren“ wählen. Am besten im WLAN laden und diese Seite offen lassen.',l:'Wird geladen: ',f:'Fertig. Öffne jetzt die Datei Salsabil-Noor.apk.',n:'Noch einmal speichern',x:'Das Laden wurde unterbrochen. Bitte noch einmal tippen, es geht an derselben Stelle weiter.'},
+en:{a:'Android app, version '+VERSION+', '+Math.round(GROESSE/1e6)+' MB. Free and without ads.',b:'Download the app',c:'Then open the file and choose “Install”. Wi-Fi is best. Keep this page open.',l:'Downloading: ',f:'Done. Now open the file Salsabil-Noor.apk.',n:'Save again',x:'The download was interrupted. Tap again to continue where it stopped.'}};
+const s=(navigator.language||'').startsWith('de')?'de':'en',W=D[s],$=i=>document.getElementById(i),fertig=[];let url='';
+document.documentElement.lang=s;$('t1').textContent=W.a;$('los').textContent=W.b;$('t2').textContent=W.c;
+function speichern(){const a=document.createElement('a');a.href=url;a.download='Salsabil-Noor.apk';document.body.append(a);a.click();a.remove()}
+$('los').onclick=async()=>{
+  if(url)return speichern();
+  $('los').disabled=true;$('balken').hidden=false;
+  try{
+    let da=fertig.reduce((n,b)=>n+b.size,0);
+    const zeig=n=>{$('balken').value=n/GROESSE;$('stand').textContent=W.l+Math.floor(100*n/GROESSE)+' %'};zeig(da);
+    for(let i=fertig.length;i<TEILE.length;i++){
+      const r=await fetch(TEILE[i][0]);if(!r.ok)throw new Error(r.status);
+      const stuecke=[],L=r.body.getReader();let n=0;
+      for(;;){const{done,value}=await L.read();if(done)break;stuecke.push(value);n+=value.length;zeig(da+n)}
+      if(n!==TEILE[i][1])throw new Error('Laenge');
+      fertig.push(new Blob(stuecke));da+=n;
+    }
+    url=URL.createObjectURL(new Blob(fertig,{type:'application/vnd.android.package-archive'}));
+    speichern();$('stand').textContent=W.f;$('los').textContent=W.n;
+  }catch(e){$('stand').textContent=W.x}
+  $('los').disabled=false;
+};
+</script></body></html>
